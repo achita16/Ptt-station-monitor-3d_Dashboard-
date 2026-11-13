@@ -95,6 +95,17 @@ button{font-family:inherit;color:inherit}
 .sc .tot{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding:8px 12px;border-radius:12px;background:#f1f6fd}.sc .tot .k{font-weight:600;color:var(--ink)}
 .sc .tot .num{margin-left:auto;font:700 clamp(22px,2vw,27px)/1.2 var(--f-display);color:#0b4bb3}.sc .tot .num small{font:500 12px var(--f-display);margin-left:5px;color:var(--ink)}
 .sc.sa .tot{background:#eaf7e6}.sc.sa .tot .num{color:#14712f}.sc.ss .tot{background:#fdeee9}.sc.ss .tot .num{color:#c2431f}
+.datebar{position:relative;display:none;align-items:center;gap:12px;margin-top:10px}.datebar.on{display:flex}
+.datebar .lb{font:600 17px var(--f-display);color:var(--ink-2)}
+.datebar .dbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid #cfdcf0;background:#f3f7fd;border-radius:16px;padding:6px 20px;font:800 clamp(22px,2.2vw,30px)/1.2 var(--f-display);color:#17233a;cursor:pointer}
+.datebar .dbtn em{font-style:normal;color:#1a56c4}.datebar .dbtn s{text-decoration:none;color:#1a56c4;font-size:.6em}.datebar .dbtn[aria-expanded=true]{background:#e0ecff;border-color:#1a56c4}
+.datebar .pop{position:absolute;left:0;top:calc(100% + 8px);width:300px;background:#fff;border:1px solid #cfdcf0;border-radius:16px;box-shadow:0 14px 34px rgba(20,50,100,.28);padding:12px;z-index:60}.datebar .pop[hidden]{display:none}
+.datebar .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:700 14px var(--f-display)}.datebar .mh button{border:0;background:none;color:#1a56c4;font-size:15px;padding:2px 10px;cursor:pointer}
+.datebar .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.datebar .g i{font:400 11px var(--f-display);color:#8393ad;padding:3px 0;font-style:normal}
+.datebar .g button,.datebar .g span{font:600 13px var(--f-display);padding:6px 0;border-radius:9px;border:0;background:#f1f6fd;color:#17233a;cursor:pointer}.datebar .g span{background:none;cursor:default}
+.datebar .g button:disabled{background:none;color:#c2cbd9;cursor:default}.datebar .g button.sel{background:#1a56c4;color:#fff}.datebar .g button.lt{outline:2px solid #1a56c4;outline-offset:-2px}
+.datebar .qk{display:flex;gap:6px;margin-top:10px}.datebar .qk button{border:0;background:#eef4fd;color:#1a56c4;border-radius:10px;padding:4px 10px;font:600 12px var(--f-display);cursor:pointer}
+.sc .sn .dt{display:none}
 .sc .ci.round{border-radius:50%}
 .sc .nums{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .num{display:block;font:600 clamp(18px,5vw,23px)/1.2 var(--f-display)}
@@ -273,6 +284,7 @@ button{font-family:inherit;color:inherit}
       </div>
     </header>
 
+    <div class="datebar" id="datebar"><span class="lb">ข้อมูลวันที่</span><button type="button" class="dbtn" id="dbtn" aria-expanded="false"><em id="dbwd"></em><span id="dbdt"></span><s>▾</s></button><div class="pop" id="dbpop" hidden></div></div>
     <section class="cards" aria-label="สรุปตัวเลขวันนี้">
       <article class="card stock">
         <div class="ch"><span class="ci"><svg><use href="#i-fuel"/></svg></span><h2>สต็อกน้ำมัน <small>(ลิตร)</small></h2></div>
@@ -422,6 +434,50 @@ function fillExtra(key){
     var r=A.DAY[d];am.firstChild.nodeValue=r?fmt(r.b):'-'}).catch(function(){});
 }
 window.addEventListener('load',function(){if(!(window.STATION_CONFIG&&window.STATION_CONFIG.API_URL))Array.prototype.forEach.call(document.querySelectorAll('.card.sc .dt'),function(e){e.textContent='ข้อมูลตัวอย่าง'});fillExtra()});
+/* ---------- เลือกวันที่ของการ์ดสรุป (ปุ่มเดียว ใช้กับทั้ง 3 การ์ด) ---------- */
+var DAYS=null,DLAST=null,DSEL=null,DVIEW=null;
+var WDN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],THF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function kOf(y,m,d){return y+'-'+p2(m)+'-'+p2(d)}
+function kShift(k,n){var p=k.split('-'),x=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return kOf(x.getUTCFullYear(),x.getUTCMonth()+1,x.getUTCDate())}
+function dayVals(k){var o=DAYS&&DAYS[k];if(!o)return null;
+  return {fuel:{qty:o.f[0],cars:o.f[1],baht:o.f[2]},amazon:{qty:o.a[0],baht:o.a[1]},seven:{qty:o.s[0],baht:o.s[1]}}}
+function showDay(k){
+  var cur=dayVals(k);if(!cur)return;DSEL=k;var prev=dayVals(kShift(k,-1));
+  Array.prototype.forEach.call(document.querySelectorAll('.card.sc[data-sale]'),function(c){
+    var it=c.dataset.sale,m=cur[it],pm=prev&&prev[it];
+    Array.prototype.forEach.call(c.querySelectorAll('.num[data-f]'),function(el){
+      var x=m[el.dataset.f];if(el.dataset.f==='cust'||el.dataset.f==='avg')return;
+      el.firstChild.nodeValue=(x==null||isNaN(x))?'-':fmt(x)});
+    var dl=c.querySelector('.dl');
+    if(pm&&pm.baht>0&&m.baht!=null){var v=(m.baht-pm.baht)/pm.baht*100;dl.className='dl '+(v>=0?'up':'dn');dl.innerHTML=(v>=0?'▲ +':'▼ ')+v.toFixed(1)+'%<small>จากวันก่อนหน้า</small>'}
+    else{dl.className='dl';dl.innerHTML='-<small>จากวันก่อนหน้า</small>'}
+  });
+  fillExtra(k);
+  var p=k.split('-'),w=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();
+  document.getElementById('dbwd').textContent=WDN[w]+' ';document.getElementById('dbdt').textContent=thDate(k);
+}
+function renderCal(){
+  var pop=document.getElementById('dbpop'),y=DVIEW[0],m=DVIEW[1],first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  var g=['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){return '<i>'+x+'</i>'}).join('');
+  for(var i=0;i<first;i++)g+='<span></span>';
+  for(var d=1;d<=n;d++){var k=kOf(y,m,d),ok=!!(DAYS&&DAYS[k]);g+='<button type="button" data-k="'+k+'"'+(ok?'':' disabled')+(k===DSEL?' class="sel"':k===DLAST?' class="lt"':'')+'>'+d+'</button>'}
+  pop.innerHTML='<div class="mh"><button type="button" data-nav="-1" aria-label="เดือนก่อน">◀</button><b>'+THF[m-1]+' '+(y+543)+'</b><button type="button" data-nav="1" aria-label="เดือนถัดไป">▶</button></div><div class="g">'+g+'</div><div class="qk"><button type="button" data-q="-1">เมื่อวาน</button><button type="button" data-q="-7">7 วันก่อน</button><button type="button" data-q="0">วันล่าสุด</button></div>';
+}
+function initDatePick(days,latest){
+  DAYS=days;DLAST=latest;var bar=document.getElementById('datebar');if(!bar||!days||!latest)return;
+  bar.classList.add('on');var keep=DSEL&&days[DSEL]?DSEL:latest;showDay(keep);var p=keep.split('-');DVIEW=[+p[0],+p[1]];
+}
+(function(){
+  var btn=document.getElementById('dbtn'),pop=document.getElementById('dbpop');if(!btn)return;
+  function close(){pop.hidden=true;btn.setAttribute('aria-expanded','false')}
+  btn.addEventListener('click',function(e){e.stopPropagation();if(!pop.hidden){close();return}var p=(DSEL||DLAST||'').split('-');if(p.length===3)DVIEW=[+p[0],+p[1]];renderCal();pop.hidden=false;btn.setAttribute('aria-expanded','true')});
+  pop.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.nav){DVIEW[1]+=+b.dataset.nav;if(DVIEW[1]<1){DVIEW[1]=12;DVIEW[0]--}if(DVIEW[1]>12){DVIEW[1]=1;DVIEW[0]++}renderCal();return}
+    var k=b.dataset.k;
+    if(b.dataset.q!==undefined){var t=b.dataset.q==='0'?DLAST:kShift(DLAST,+b.dataset.q);if(DAYS&&DAYS[t])k=t;else return}
+    if(k){showDay(k);close()}});
+  document.addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
 var CUR='today',DATA_PERIODS=null,LIVE={pinRows:{},updated:''};
 var LIVEKEY={fuel:'fuel',amz:'amazon',cvs:'seven'};
 var CFG=window.STATION_CONFIG||{};
@@ -466,6 +522,7 @@ function applyData(d,fromCache){
   });
   Array.prototype.forEach.call(document.querySelectorAll('.card.sc .dt'),function(e){e.textContent=dd||'\u00a0'});
   fillExtra(d.latestDate);
+  if(d.days)initDatePick(d.days,d.latestDate);
   var T=P.today||{};
   if(T.amazon)LIVE.pinRows.cafe=[['ยอดวันที่ '+dd,fmt(T.amazon.qty)+' แก้ว'],['รายได้',fmt(T.amazon.baht)+' บาท'],['เทียบวันก่อนหน้า',Number(T.amazon.delta).toFixed(1)+'%']];
   if(T.seven)LIVE.pinRows.cvs=[['จำนวนคน '+dd,fmt(T.seven.qty)+' คน'],['ยอดขาย',fmt(T.seven.baht)+' บาท'],['เทียบวันก่อนหน้า',Number(T.seven.delta).toFixed(1)+'%']];
