@@ -95,7 +95,8 @@ button{font-family:inherit;color:inherit}
 .sc .tot{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding:8px 12px;border-radius:12px;background:#f1f6fd}.sc .tot .k{font-weight:600;color:var(--ink)}
 .sc .tot .num{margin-left:auto;font:700 clamp(22px,2vw,27px)/1.2 var(--f-display);color:#0b4bb3}.sc .tot .num small{font:500 12px var(--f-display);margin-left:5px;color:var(--ink)}
 .sc.sa .tot{background:#eaf7e6}.sc.sa .tot .num{color:#14712f}.sc.ss .tot{background:#fdeee9}.sc.ss .tot .num{color:#c2431f}
-.datebar{position:relative;display:none;align-items:center;gap:12px;margin-top:10px}.datebar.on{display:flex}
+.cards .card.stock{order:9}
+.datebar{position:relative;display:none;align-items:center;gap:12px;grid-column:1/-1}.datebar.on{display:flex}
 .datebar .lb{font:600 17px var(--f-display);color:var(--ink-2)}
 .datebar .dbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid #cfdcf0;background:#f3f7fd;border-radius:16px;padding:6px 20px;font:800 clamp(22px,2.2vw,30px)/1.2 var(--f-display);color:#17233a;cursor:pointer}
 .datebar .dbtn em{font-style:normal;color:#1a56c4}.datebar .dbtn s{text-decoration:none;color:#1a56c4;font-size:.6em}.datebar .dbtn[aria-expanded=true]{background:#e0ecff;border-color:#1a56c4}
@@ -192,6 +193,7 @@ button{font-family:inherit;color:inherit}
   .tab{font-size:15px;padding:10px 17px}
   .brand h1{font-size:clamp(22px,1.9vw,28px)}
   .cards{width:78%;grid-template-columns:1.5fr 1fr 1fr 1fr}
+  .cards .datebar{grid-column:2/-1;grid-row:1}.cards .card.stock{order:0;grid-column:1;grid-row:1/3;align-self:end}.cards .card.sc{grid-row:2}
   .card.stock{grid-column:auto}
   .sales{width:calc(100% - 118px)}
   .pill{font-size:clamp(11px,.95vw,15px)}
@@ -284,8 +286,8 @@ button{font-family:inherit;color:inherit}
       </div>
     </header>
 
-    <div class="datebar" id="datebar"><span class="lb">ข้อมูลวันที่</span><button type="button" class="dbtn" id="dbtn" aria-expanded="false"><em id="dbwd"></em><span id="dbdt"></span><s>▾</s></button><div class="pop" id="dbpop" hidden></div></div>
     <section class="cards" aria-label="สรุปตัวเลขวันนี้">
+      <div class="datebar" id="datebar"><span class="lb">ข้อมูลวันที่</span><button type="button" class="dbtn" id="dbtn" aria-expanded="false"><em id="dbwd"></em><span id="dbdt"></span><s>▾</s></button><div class="pop" id="dbpop" hidden></div></div>
       <article class="card stock">
         <div class="ch"><span class="ci"><svg><use href="#i-fuel"/></svg></span><h2>สต็อกน้ำมัน <small>(ลิตร)</small></h2></div>
         <div class="tiles">
