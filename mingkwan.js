@@ -140,20 +140,12 @@
     return R;
   }
   function hasDay(DAY, a, b) { for (var d = a; d <= b; d++) if (DAY[d]) return true; return false; }
-  function prevOf(R) {
-    if (R.prev) return R.prev;
-    var y = ymd(R.a);
-    if (y[2] === 1 && R.b - R.a >= 6) {   // ช่วงที่เริ่มต้นเดือน → เทียบกับเดือนก่อนหน้า จำนวนวันเท่ากัน (ไม่เกินสิ้นเดือน)
-      var pm = y[1] === 0 ? [y[0] - 1, 11] : [y[0], y[1] - 1], s0 = mk(pm[0], pm[1], 1), e0 = mk(pm[0], pm[1] + 1, 0);
-      return { a: s0, b: Math.min(e0, s0 + (R.b - R.a)) };
-    }
-    var len = R.b - R.a + 1; return { a: R.a - len, b: R.a - 1 };
-  }
+  function prevOf(R) { if (R.prev) return R.prev; var len = R.b - R.a + 1; return { a: R.a - len, b: R.a - 1 }; }
   function wantCmp(q) { return /เทียบ|เปรียบ|เพิ่มขึ้น|ลดลง|โต|ต่างจาก|เมื่อเทียบ|vs/i.test(q); }
 
   /* ---------- ตอบ: ราคาหน้าป้าย ---------- */
   function priceAns() {
-    var P = window.getFuelPrices ? window.getFuelPrices() : window.PRICES, rows = [], ok = 0;
+    var P = window.PRICES, rows = [], ok = 0;
     if (P) FN.forEach(function (f) { var v = Number(P[f]); if (isFinite(v) && v > 0) { ok++; rows.push('<li>' + f + ' — <b>' + v.toFixed(2) + '</b> บาท/ลิตร</li>'); } else rows.push('<li>' + f + ' — ยังไม่ได้กรอก</li>'); });
     if (!P || !ok) return 'ตอนนี้ยังไม่มีราคาหน้าป้ายในระบบค่ะ กรอกที่แท็บ <b>prices</b> ใน Sheet ได้เลยนะคะ';
     return '<b>ราคาน้ำมันหน้าป้ายตอนนี้ค่ะ</b><ol style="list-style:none;padding:0;margin:6px 0 2px">' + rows.join('') + '</ol>' + src('แท็บ prices' + (SAMPLE ? ' · ข้อมูลตัวอย่าง' : ''));
@@ -213,7 +205,7 @@
     }
     if (R.two && hasDay(FD.DAY, R.two.a, R.two.b)) { var T2 = fSum(R.two.a, R.two.b, fs); out += '<br>เทียบกับ ' + lab(R.two.a, R.two.b) + ': ' + n(T2.B) + ' บาท → ' + dtag(dlt(T.B, T2.B)) + ' (รถ ' + dtag(dlt(T.C, T2.C)) + ')' + (R.twoNote ? ' <small>' + R.twoNote + '</small>' : ''); }
     else if (wantCmp(q) || R.explicit === false || T.days >= 1) {
-      var pv = prevOf({ a: a, b: b });
+      var pv = R.prevMonth ? (function () { var y = ymd(R.a); var pm = y[1] === 0 ? [y[0] - 1, 11] : [y[0], y[1] - 1]; var s = mk(pm[0], pm[1], 1); return { a: s, b: Math.min(s + (R.b - R.a), mk(pm[0], pm[1] + 1, 0)) }; })() : prevOf({ a: a, b: b });
       if (hasDay(FD.DAY, pv.a, pv.b)) { var P = fSum(pv.a, pv.b, fs); out += '<br>เทียบ ' + lab(pv.a, pv.b) + ': ' + dtag(dlt(T.B, P.B)) + ' (รถ ' + dtag(dlt(T.C, P.C)) + ')'; }
     }
     return out + src('ยอดขายน้ำมัน (POS)' + (SAMPLE ? ' · ข้อมูลตัวอย่าง' : '') + ' · ข้อมูลล่าสุด ' + sd(FD.LAST));
@@ -284,7 +276,7 @@
     if (T.days > 1) out += '<br>เฉลี่ย ' + n(T.n / T.days) + ' บาท/วัน (' + T.days + ' วัน)';
     if (R.two && hasDay(AD.DAY, R.two.a, R.two.b)) { var T2 = aSum(R.two.a, R.two.b); out += '<br>เทียบกับ ' + lab(R.two.a, R.two.b) + ': ' + n(T2.n) + ' บาท → ' + dtag(dlt(T.n, T2.n)) + ' (ลูกค้า ' + dtag(dlt(T.b, T2.b)) + (T.cupDays && T2.cupDays ? ' · แก้ว ' + dtag(dlt(T.cup, T2.cup)) : '') + ')' + (R.twoNote ? ' <small>' + R.twoNote + '</small>' : ''); }
     else {
-      var pv = prevOf({ a: a, b: b });
+      var pv = R.prevMonth ? (function () { var yy = ymd(R.a); var pm = yy[1] === 0 ? [yy[0] - 1, 11] : [yy[0], yy[1] - 1]; var s = mk(pm[0], pm[1], 1); return { a: s, b: Math.min(s + (R.b - R.a), mk(pm[0], pm[1] + 1, 0)) }; })() : prevOf({ a: a, b: b });
       if (hasDay(AD.DAY, pv.a, pv.b)) { var P = aSum(pv.a, pv.b); out += '<br>เทียบ ' + lab(pv.a, pv.b) + ': ' + dtag(dlt(T.n, P.n)) + ' (ลูกค้า ' + dtag(dlt(T.b, P.b)) + ')'; }
     }
     return out + src('ยอดขาย Café Amazon' + (SAMPLE ? ' · ข้อมูลตัวอย่าง' : '') + ' · ข้อมูลล่าสุด ' + sd(AD.LAST));
@@ -295,7 +287,7 @@
   function answer(q0) {
     var q = String(q0 || '').trim().toLowerCase();
     if (!q) return null;
-    if (/^(สวัสดี|หวัดดี|hello|hi)/.test(q) && q.length < 25) return 'สวัสดีค่า ผู้บริหาร 💙 อยากรู้เรื่องอะไรถามได้เลยนะคะ';
+    if (/^(สวัสดี|หวัดดี|hello|hi)\b/.test(q) && q.length < 25) return 'สวัสดีค่า ผู้บริหาร 💙 อยากรู้เรื่องอะไรถามได้เลยนะคะ';
     if (/ขอบคุณ|ขอบใจ|thanks/.test(q)) return 'ยินดีค่า 💙 มีอะไรถามต่อได้เสมอนะคะ';
     if (/เซเว่น|7-?eleven|เซเว่น|seven/.test(q)) return 'ข้อมูล 7-Eleven ยังไม่ได้เชื่อมเข้าระบบค่ะ เดี๋ยวเพิ่มให้เร็วๆ นี้นะคะ ตอนนี้ถามเรื่องน้ำมัน Café Amazon และราคาหน้าป้ายได้ค่ะ';
     var isP = /ราคา|ป้าย/.test(q) && !/ยอด|เมนู|ลูกค้า|ต่อบิล/.test(q);
@@ -332,7 +324,7 @@
     '#cp .in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e6edf6}#cp .in input{flex:1;background:#eef3fa;border:0;border-radius:20px;padding:10px 14px;font:inherit;font-size:13px;color:#17233a;outline:none;min-width:0}' +
     '#cp .in button{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(135deg,#1e78e6,#0b4bb3);color:#fff;font-size:17px;cursor:pointer;flex:none}' +
     '#cp .typing{align-self:flex-start;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 8px rgba(27,58,106,.1);letter-spacing:3px;color:#8593a9}' +
-    '@media(max-width:700px){#mk{right:8px;bottom:70px}#mk .av,#mk .av img{height:110px;width:auto}#mk .bub{right:70px;bottom:60px;font-size:12px}}';
+    '@media(max-width:700px){#mk{right:6px;bottom:8px;opacity:.92}#mk .av,#mk .av img{height:56px;width:auto}#mk .av{filter:drop-shadow(0 3px 5px rgba(11,47,122,.3))}#mk .bub{display:none}#mk .dot{display:none}}';
   var CHIPS = ['ยอดน้ำมันเมื่อวาน', 'ราคาน้ำมันหน้าป้าย', 'เมนูขายดี Amazon เดือนนี้', 'ช่วงเวลาที่ลูกค้า Amazon เยอะ', 'ยอด Amazon เทียบเดือนนี้กับเดือนที่แล้ว', 'น้ำมันวันไหนรถเข้าเยอะ'];
   var mkEl, cpEl, bd, inp, opened = false, busy = false;
 
@@ -374,6 +366,6 @@
       var hide = !!window.SX_OPEN; mkEl.style.display = hide ? 'none' : ''; cpEl.style.display = hide ? 'none' : '';
     }, 300);
   }
-  window.Mingkwan = { data: function () { return load().then(function () { return { FD: FD, AD: AD, SAMPLE: SAMPLE }; }); }, ask: function (q) { return load().then(function () { return answer(q); }); }, open: open, close: close };
+  window.Mingkwan = { ask: function (q) { return load().then(function () { return answer(q); }); }, open: open, close: close };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
