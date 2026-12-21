@@ -7,7 +7,7 @@
   var DEP = {
     oil: { name: 'น้ำมัน', col: '#1246a8', lt: '#9db8ea', baht: ['f', 2], vol: ['f', 0], vu: 'ลิตร' },
     amz: { name: 'Café Amazon', col: '#17803c', lt: '#9bd4ae', baht: ['a', 1], vol: ['a', 0], vu: 'แก้ว' },
-    sev: { name: '7-Eleven', col: '#e8590c', lt: '#f6b08a', baht: ['s', 1], vol: ['s', 0], vu: 'คน' }
+    sev: { name: '7-Eleven', col: '#e8590c', lt: '#f6b08a', baht: ['s', 1], vol: ['s', 1], vu: 'บาท' }
   };
   var KEYS = ['oil', 'amz', 'sev'];
   var WARN = { oil: '20 ธ.ค. 68 เป็นวันเปิดปั๊ม (โปรเปิดปั๊ม) ตัวเลขปีก่อนสูงผิดปกติ', amz: 'ธ.ค. 68 มีโปร 1 แถม 1 และโปรแก้ว 2 ลด 50%', sev: 'ช่วงเปิดร้านใหม่ ลูกค้าหนาแน่นกว่าปกติ' };
@@ -254,7 +254,7 @@
       for (var i = 0; i <= 3; i++) { var yy = 12 + (h - 40) * (1 - i / 3); g += '<line x1="40" x2="' + w + '" y1="' + yy + '" y2="' + yy + '" stroke="#eef2f8"/><text x="36" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="#8a97ad">' + kf(mx * i / 3) + '</text>'; }
       if (xy.length) g += '<polygon fill="' + DEP[k].col + '" opacity=".12" points="40,' + (h - 26) + ' ' + P + ' ' + xy[xy.length - 1][0] + ',' + (h - 26) + '"/><polyline fill="none" stroke="' + DEP[k].col + '" stroke-width="3" points="' + P + '"/><circle cx="' + xy[xy.length - 1][0] + '" cy="' + xy[xy.length - 1][1] + '" r="5" fill="' + DEP[k].col + '"/>';
       s.forEach(function (r, i) { g += '<text x="' + xy[i][0] + '" y="' + (h - 8) + '" text-anchor="middle" font-size="10.5" fill="#51607a">' + MN[dt(r[0]).getUTCMonth()] + '</text>'; });
-      cards += '<div class="card" style="margin:0"><h3 style="color:' + DEP[k].col + '">' + DEP[k].name + '<span class="sub">ยอดสะสม (' + uname(k, CP.unit) + ')</span></h3><div class="big">' + n(tot) + '</div><div class="note" style="margin:0 0 4px">เฉลี่ย ' + n(cur.c ? cur.t / cur.c : 0) + ' ' + uname(k, CP.unit) + '/วัน</div>' + svg(w, h, g) + '</div>';
+      cards += '<div class="card" style="margin:0"><h3 style="color:' + DEP[k].col + '">' + DEP[k].name + '<span class="sub">ยอดสะสม (' + uname(k, CP.unit) + ')</span></h3><div class="big">' + n(cur.c ? cur.t / cur.c : 0) + ' <i style="font-size:14px;font-style:normal;color:#7a89a3">' + uname(k, CP.unit) + '/วัน</i></div><div class="note" style="margin:0 0 4px">เฉลี่ยต่อวัน · ยอดสะสม ' + n(tot) + ' ' + uname(k, CP.unit) + '</div>' + svg(w, h, g) + '</div>';
       var v = pct(lastm, prevm);
       rows += '<tr><td><b style="color:' + DEP[k].col + '">● ' + DEP[k].name + '</b></td><td>' + n(tot) + '</td><td>' + n(lastm) + '</td><td>' + (v === null ? '–' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '▲ +' : '▼ ') + Math.abs(v).toFixed(1) + '%</span>') + '</td><td>' + (best ? MN[dt(best[0]).getUTCMonth()] + ' · ' + n(best[1]) : '–') + '</td></tr>';
     });

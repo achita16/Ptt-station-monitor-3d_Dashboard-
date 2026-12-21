@@ -304,12 +304,12 @@
   }
 
   /* ---------- UI ---------- */
-  var CSS = '#mk{position:fixed;right:30px;bottom:88px;z-index:40;font-family:"Noto Sans Thai","Sarabun",sans-serif;cursor:pointer}' +
-    '#mk .bub{position:absolute;right:120px;bottom:90px;background:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:13.5px;box-shadow:0 8px 24px rgba(20,60,120,.22);white-space:nowrap;color:#17233a;animation:mkb 6s ease-in-out infinite}' +
+  var CSS = '#mk{position:fixed;right:20px;bottom:20px;z-index:40;font-family:"Noto Sans Thai","Sarabun",sans-serif;cursor:pointer}' +
+    '#mk .bub{position:absolute;right:70px;bottom:14px;background:#fff;border-radius:12px 12px 4px 12px;padding:5px 10px;font-size:11px;box-shadow:0 8px 24px rgba(20,60,120,.22);white-space:nowrap;color:#17233a;animation:mkb 6s ease-in-out infinite}' +
     '@keyframes mkb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
-    '#mk .av{width:130px;height:170px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 6px 10px rgba(11,47,122,.35));transition:transform .2s}#mk:hover .av{transform:translateY(-4px) scale(1.03)}' +
-    '#mk .av img{height:170px;width:auto;display:block}' +
-    '#mk .dot{position:absolute;right:6px;top:4px;width:16px;height:16px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}' +
+    '#mk .av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 6px 10px rgba(11,47,122,.35));transition:transform .2s}#mk:hover .av{transform:translateY(-4px) scale(1.03)}' +
+    '#mk .av img{width:64px;height:64px;object-fit:cover;object-position:50% 0;display:block}' +
+    '#mk .dot{position:absolute;right:0;top:0;width:14px;height:14px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}' +
     '#cp{position:fixed;right:22px;bottom:22px;width:min(390px,calc(100vw - 24px));height:min(610px,calc(100vh - 44px));background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(11,26,58,.4);z-index:41;display:flex;flex-direction:column;overflow:hidden;font-family:"Noto Sans Thai","Sarabun",sans-serif;color:#17233a}' +
     '#cp[hidden],#mk[hidden]{display:none}' +
     '#cp .hd{background:linear-gradient(135deg,#1e78e6,#0b2f7a);padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff}' +
@@ -324,7 +324,7 @@
     '#cp .in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e6edf6}#cp .in input{flex:1;background:#eef3fa;border:0;border-radius:20px;padding:10px 14px;font:inherit;font-size:13px;color:#17233a;outline:none;min-width:0}' +
     '#cp .in button{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(135deg,#1e78e6,#0b4bb3);color:#fff;font-size:17px;cursor:pointer;flex:none}' +
     '#cp .typing{align-self:flex-start;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 8px rgba(27,58,106,.1);letter-spacing:3px;color:#8593a9}' +
-    '@media(max-width:700px){#mk{right:6px;bottom:8px;opacity:.92}#mk .av,#mk .av img{height:56px;width:auto}#mk .av{filter:drop-shadow(0 3px 5px rgba(11,47,122,.3))}#mk .bub{display:none}#mk .dot{display:none}}';
+    '@media(max-width:700px){#mk{right:6px;bottom:8px;opacity:.92}#mk .av,#mk .av img{height:46px;width:46px}#mk .av{filter:drop-shadow(0 3px 5px rgba(11,47,122,.3))}#mk .bub{display:none}#mk .dot{display:none}}';
   var CHIPS = ['ยอดน้ำมันเมื่อวาน', 'ราคาน้ำมันหน้าป้าย', 'เมนูขายดี Amazon เดือนนี้', 'ช่วงเวลาที่ลูกค้า Amazon เยอะ', 'ยอด Amazon เทียบเดือนนี้กับเดือนที่แล้ว', 'น้ำมันวันไหนรถเข้าเยอะ'];
   var mkEl, cpEl, bd, inp, opened = false, busy = false;
 
