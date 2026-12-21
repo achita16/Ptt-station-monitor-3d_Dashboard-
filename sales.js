@@ -59,8 +59,10 @@
   function fv(d, f, unit, s) { var r = DAY[d] && DAY[d][f]; return r ? val(r, unit, s) : 0; }
   function sv(d, fsel, unit, s) { var t = 0; for (var f = 0; f < 4; f++) if (fsel[f]) t += fv(d, f, unit, s); return t; }
 function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x.getUTCMonth() - 1, dd = x.getUTCDate(); if (m < 0) { m = 11; y--; } var dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return Math.floor(Date.UTC(y, m, Math.min(dd, dim)) / 864e5); }
+  function shiftY_(d) { var x = new Date(d * 864e5); return Math.floor(Date.UTC(x.getUTCFullYear() - 1, x.getUTCMonth(), x.getUTCDate()) / 864e5); }
   function prevOf(st) {
     var len = st.to - st.from + 1, cm = st.cm || 'prev';
+    if (cm === 'year') { var fy = shiftY_(st.from); return { from: fy, to: fy + len - 1 }; }
     if (cm === 'week') return { from: st.from - 7, to: st.from - 7 + len - 1 };
     if (cm === 'month') { var f = shiftM_(st.from); return { from: f, to: f + len - 1 }; }
     if (cm === 'custom' && st.cf) return { from: st.cf, to: st.cf + len - 1 };
@@ -123,7 +125,7 @@ function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x
         for (var f = 0; f < 4; f++) if (st.fsel[f]) b.v[f] += fv(d, f, o.unit, -1);
       }
       if (!B.length) return { html: noData() };
-      var N = B.length, pl = 52, pr = 12, pt = 10, pb = 28, mxv = 0;
+      var N = B.length, pl = 52, pr = 12, pt = 20, pb = 28, mxv = 0;
       B.forEach(function (b) { var t = b.v.reduce(function (a, c) { return a + c; }, 0); b.t = t; if (t > mxv) mxv = t; });
       var mx = nice(mxv * 1.05), Y = function (v) { return pt + (H - pt - pb) * (1 - v / mx); };
       var bars = o.grain !== 'day' || N < 3, step = (W - pl - pr) / Math.max(1, bars ? N : N - 1);
@@ -132,7 +134,8 @@ function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x
       var order = [0, 1, 2, 3].filter(function (f) { return st.fsel[f]; });
       if (bars) {
         var bw = Math.min(46, step * .72);
-        B.forEach(function (b, i) { var y0 = 0; order.forEach(function (f) { var v = b.v[f]; s += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(y0 + v) + '" width="' + bw + '" height="' + Math.max(0, Y(y0) - Y(y0 + v)) + '" fill="' + FC[f] + '" rx="1"/>'; y0 += v; }); });
+        B.forEach(function (b, i) { var y0 = 0; order.forEach(function (f) { var v = b.v[f]; s += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(y0 + v) + '" width="' + bw + '" height="' + Math.max(0, Y(y0) - Y(y0 + v)) + '" fill="' + FC[f] + '" rx="1"/>'; var hh = Y(y0) - Y(y0 + v); if (bw >= 34 && hh >= 13 && f !== 2) s += '<text x="' + X(i) + '" y="' + (Y(y0 + v) + hh / 2 + 4) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" pointer-events="none">' + kfmt(v) + '</text>'; y0 += v; });
+          if (step >= 26 && b.t > 0) s += '<text x="' + X(i) + '" y="' + (Y(b.t) - 5) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#17233a" pointer-events="none">' + kfmt(b.t) + '</text>'; });
       } else {
         for (var q = order.length - 1; q >= 0; q--) {
           var p = 'M' + X(0) + ',' + Y(0);
@@ -140,7 +143,7 @@ function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x
           s += '<path d="' + p + 'L' + X(N - 1) + ',' + Y(0) + 'Z" fill="' + FC[order[q]] + '" opacity=".9"/>';
         }
       }
-      var every = Math.max(1, Math.ceil(N / Math.max(2, Math.floor((W - pl) / 78))));
+      var every = bars && step >= 36 ? 1 : Math.max(1, Math.ceil(N / Math.max(2, Math.floor((W - pl) / 78))));
       B.forEach(function (b, i) {
         if (i % every) return;
         var lab = o.grain === 'month' ? MN[dt(b.d).getUTCMonth()] + ' ' + String((dt(b.d).getUTCFullYear() + 543) % 100) : sd(b.d);
@@ -480,12 +483,12 @@ function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x
       (withFuel ? '<div class="sx-g">ชนิด ' + [0, 1, 2, 3].map(function (f) { return '<button type="button" class="sx-chip sm fx" data-fuel="' + f + '" aria-pressed="' + st.fsel[f] + '"><i class="sx-dot" style="background:' + FC[f] + ';margin:0"></i>' + FN[f] + '</button>'; }).join('') + '</div>' : '');
   }
 
-  var CMODES = [['prev', 'ช่วงก่อนหน้า'], ['month', 'เดือนก่อน (วันเดียวกัน)'], ['week', 'สัปดาห์ก่อน'], ['custom', 'กำหนดเอง']];
+  var CMODES = [['prev', 'ช่วงก่อนหน้า'], ['month', 'เดือนก่อน (วันเดียวกัน)'], ['week', 'สัปดาห์ก่อน'], ['year', 'ปีก่อน (YoY)'], ['custom', 'กำหนดเอง']];
   function cmpRow(st) {
     var p = prevOf(st);
     return '<div class="sx-g">เปรียบเทียบกับ <button type="button" class="sx-tog" data-cmp aria-pressed="' + st.cmp + '" aria-label="เปิด/ปิดการเปรียบเทียบ"></button>' +
       (st.cmp ? chipRow(CMODES, st.cm || 'prev', 'data-cm', 'sm') + ((st.cm === 'custom') ? ' เริ่มวันที่ <input type="date" class="sx-date" data-cf min="' + iso(FIRST) + '" max="' + iso(LATEST) + '" value="' + iso(st.cf || p.from) + '">' : '') : '') + '</div>' +
-      (st.cmp ? '<div class="sx-g sx-cmpsum">ช่วงที่เลือก <b>' + th(st.from) + ' – ' + th(st.to) + '</b> เทียบกับ <b>' + th(p.from) + ' – ' + th(p.to) + '</b>' + (haveData(p.from, p.to) ? '' : ' <span style="color:#c0392b">(ไม่มีข้อมูลช่วงนี้)</span>') + '</div>' : '');
+      (st.cmp ? '<div class="sx-g sx-cmpsum">ช่วงที่เลือก <b>' + th(st.from) + ' – ' + th(st.to) + '</b> เทียบกับ <b>' + th(p.from) + ' – ' + th(p.to) + '</b>' + (haveData(p.from, p.to) ? (st.cm === 'year' ? ' <span style="color:#a06a00">⚠ ช่วง ธ.ค. 68 เป็นช่วงเปิดร้าน/โปรเปิด ตัวเลขปีก่อนอาจสูงผิดปกติ</span>' : '') : ' <span style="color:#c0392b">(ไม่มีข้อมูลช่วงนี้' + (st.cm === 'year' ? ' · ร้านเปิด 20 ธ.ค. 68 เทียบปีก่อนได้ตั้งแต่ 20 ธ.ค. 69' : '') + ')</span>') + '</div>' : '');
   }
   function prevLbl(st) { var p = prevOf(st); return haveData(p.from, p.to) ? th(p.from) + ' – ' + th(p.to) : 'ไม่มีข้อมูลช่วงก่อนหน้า'; }
 

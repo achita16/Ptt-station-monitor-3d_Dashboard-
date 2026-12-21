@@ -75,8 +75,10 @@
     READY = DIS.length > 0;
   }
 function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x.getUTCMonth() - 1, dd = x.getUTCDate(); if (m < 0) { m = 11; y--; } var dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return Math.floor(Date.UTC(y, m, Math.min(dd, dim)) / 864e5); }
+  function shiftY_(d) { var x = new Date(d * 864e5); return Math.floor(Date.UTC(x.getUTCFullYear() - 1, x.getUTCMonth(), x.getUTCDate()) / 864e5); }
   function prevOf(st) {
     var len = st.to - st.from + 1, cm = st.cm || 'prev';
+    if (cm === 'year') { var fy = shiftY_(st.from); return { from: fy, to: fy + len - 1 }; }
     if (cm === 'week') return { from: st.from - 7, to: st.from - 7 + len - 1 };
     if (cm === 'month') { var f = shiftM_(st.from); return { from: f, to: f + len - 1 }; }
     if (cm === 'custom' && st.cf) return { from: st.cf, to: st.cf + len - 1 };
@@ -445,12 +447,12 @@ function shiftM_(d) { var x = new Date(d * 864e5), y = x.getUTCFullYear(), m = x
     return items.map(function (i) { return '<button type="button" class="sx-chip ' + (extra || '') + '" ' + attr + '="' + i[0] + '" aria-pressed="' + (String(cur) === String(i[0])) + '">' + i[1] + '</button>'; }).join('');
   }
 
-  var CMODES = [['prev', 'ช่วงก่อนหน้า'], ['month', 'เดือนก่อน (วันเดียวกัน)'], ['week', 'สัปดาห์ก่อน'], ['custom', 'กำหนดเอง']];
+  var CMODES = [['prev', 'ช่วงก่อนหน้า'], ['month', 'เดือนก่อน (วันเดียวกัน)'], ['week', 'สัปดาห์ก่อน'], ['year', 'ปีก่อน (YoY)'], ['custom', 'กำหนดเอง']];
   function cmpRow(st) {
     var p = prevOf(st);
     return '<div class="sx-g">เปรียบเทียบกับ <button type="button" class="sx-tog" data-cmp aria-pressed="' + st.cmp + '" aria-label="เปิด/ปิดการเปรียบเทียบ"></button>' +
       (st.cmp ? chipRow(CMODES, st.cm || 'prev', 'data-cm', 'sm') + ((st.cm === 'custom') ? ' เริ่มวันที่ <input type="date" class="sx-date" data-cf min="' + iso(FIRST) + '" max="' + iso(LATEST) + '" value="' + iso(st.cf || p.from) + '">' : '') : '') + '</div>' +
-      (st.cmp ? '<div class="sx-g sx-cmpsum">ช่วงที่เลือก <b>' + th(st.from) + ' – ' + th(st.to) + '</b> เทียบกับ <b>' + th(p.from) + ' – ' + th(p.to) + '</b>' + (haveData(p.from, p.to) ? '' : ' <span style="color:#c0392b">(ไม่มีข้อมูลช่วงนี้)</span>') + '</div>' : '');
+      (st.cmp ? '<div class="sx-g sx-cmpsum">ช่วงที่เลือก <b>' + th(st.from) + ' – ' + th(st.to) + '</b> เทียบกับ <b>' + th(p.from) + ' – ' + th(p.to) + '</b>' + (haveData(p.from, p.to) ? (st.cm === 'year' ? ' <span style="color:#a06a00">⚠ ช่วง ธ.ค. 68 เป็นช่วงเปิดร้าน/โปรเปิด ตัวเลขปีก่อนอาจสูงผิดปกติ</span>' : '') : ' <span style="color:#c0392b">(ไม่มีข้อมูลช่วงนี้' + (st.cm === 'year' ? ' · ร้านเปิด 20 ธ.ค. 68 เทียบปีก่อนได้ตั้งแต่ 20 ธ.ค. 69' : '') + ')</span>') + '</div>' : '');
   }
   function prevLbl(st) { var p = prevOf(st); return haveData(p.from, p.to) ? th(p.from) + ' – ' + th(p.to) : 'ไม่มีข้อมูลช่วงก่อนหน้า'; }
   function filterBar(st) {

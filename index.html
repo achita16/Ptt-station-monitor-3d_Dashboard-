@@ -270,6 +270,8 @@ button{font-family:inherit;color:inherit}
         <button type="button" class="tab" data-k="ov" aria-current="page"><svg><use href="#i-home"/></svg>ภาพรวม</button>
         <button type="button" class="tab" data-k="fuel"><svg><use href="#i-fuel"/></svg>น้ำมัน</button>
         <button type="button" class="tab" data-k="amz"><svg><use href="#i-shop"/></svg>Café Amazon</button>
+        <button type="button" class="tab" data-k="sev"><svg><use href="#i-shop"/></svg>7-Eleven</button>
+        <button type="button" class="tab" data-k="cmp"><svg><use href="#i-bars"/></svg>เปรียบเทียบ</button>
         <button type="button" class="tab" data-k="shop"><svg><use href="#i-shop"/></svg>ร้านค้า</button>
         <button type="button" class="tab" data-k="stock"><svg><use href="#i-stock"/></svg>สต็อก</button>
         <button type="button" class="tab" data-k="money"><svg><use href="#i-money"/></svg>การเงิน</button>
@@ -336,6 +338,7 @@ button{font-family:inherit;color:inherit}
 <script src="config.js"></script>
 <script src="sales.js"></script>
 <script src="amz.js"></script>
+<script src="sev.js"></script>
 <script src="mingkwan.js"></script>
 <script src="weather.js"></script>
 <script>
@@ -525,6 +528,7 @@ function applyData(d,fromCache){
     dl.innerHTML=(v>=0?'▲ +':'▼ ')+v.toFixed(1)+'%<small>จากวันก่อนหน้า</small>';
   });
   Array.prototype.forEach.call(document.querySelectorAll('.card.sc .dt'),function(e){e.textContent=dd||'\u00a0'});
+  window.DashDays=d.days||null;
   if(d.days)initDatePick(d.days,d.latestDate);else fillExtra(d.latestDate);
   var T=P.today||{};
   if(T.amazon)LIVE.pinRows.cafe=[['ยอดวันที่ '+dd,fmt(T.amazon.qty)+' แก้ว'],['รายได้',fmt(T.amazon.baht)+' บาท'],['เทียบวันก่อนหน้า',Number(T.amazon.delta).toFixed(1)+'%']];
@@ -1156,7 +1160,7 @@ function openPin(d){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openId){closePop();resetFocus()}});
 
 /* tabs */
-var FOCUS={ov:[0,7,1],fuel:[1,12,.55],amz:[2,-7,.6],shop:[2,-7,.6],stock:[-24,10,.5],tool:[-10,11,.7]};
+var FOCUS={sev:[2,-7,.6],cmp:[0,7,1],ov:[0,7,1],fuel:[1,12,.55],amz:[2,-7,.6],shop:[2,-7,.6],stock:[-24,10,.5],tool:[-10,11,.7]};
 var tabsEl=$('#tabs'),toastTimer=0;
 tabsEl.addEventListener('click',function(e){
   var b=e.target.closest('.tab');if(!b)return;
