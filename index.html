@@ -430,6 +430,8 @@ function fillExtra(key){
     var Q=Number(String(q.firstChild.nodeValue).replace(/,/g,'')),B=Number(String(b.firstChild.nodeValue).replace(/,/g,''));
     if(av)av.firstChild.nodeValue=(Q>0&&isFinite(B))?fmt(Math.round(B/Q)):'-'}
   var am=document.querySelector('.card.sc[data-sale="amazon"] [data-f="cust"]');
+  var kk=key||DSEL||DLAST,bo=DAYS&&kk&&DAYS[kk];
+  if(am&&bo&&bo.a&&bo.a[2]!=null){am.firstChild.nodeValue=fmt(bo.a[2]);return}
   if(am&&window.Mingkwan&&window.Mingkwan.data)window.Mingkwan.data().then(function(x){
     var A=x&&x.AD,d=null;if(!A||!A.ok)return;
     if(key&&/^\d{4}-\d\d-\d\d$/.test(key)){var p=key.split('-');d=Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}else d=A.LAST;
@@ -523,8 +525,7 @@ function applyData(d,fromCache){
     dl.innerHTML=(v>=0?'▲ +':'▼ ')+v.toFixed(1)+'%<small>จากวันก่อนหน้า</small>';
   });
   Array.prototype.forEach.call(document.querySelectorAll('.card.sc .dt'),function(e){e.textContent=dd||'\u00a0'});
-  fillExtra(d.latestDate);
-  if(d.days)initDatePick(d.days,d.latestDate);
+  if(d.days)initDatePick(d.days,d.latestDate);else fillExtra(d.latestDate);
   var T=P.today||{};
   if(T.amazon)LIVE.pinRows.cafe=[['ยอดวันที่ '+dd,fmt(T.amazon.qty)+' แก้ว'],['รายได้',fmt(T.amazon.baht)+' บาท'],['เทียบวันก่อนหน้า',Number(T.amazon.delta).toFixed(1)+'%']];
   if(T.seven)LIVE.pinRows.cvs=[['จำนวนคน '+dd,fmt(T.seven.qty)+' คน'],['ยอดขาย',fmt(T.seven.baht)+' บาท'],['เทียบวันก่อนหน้า',Number(T.seven.delta).toFixed(1)+'%']];
