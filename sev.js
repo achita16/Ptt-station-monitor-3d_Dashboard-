@@ -176,11 +176,13 @@
   }
 
   /* ================= หน้าเปรียบเทียบ 3 แผนก ================= */
-  var CP = { view: 'yoy', from: 0, to: 0, pre: 'ytd', deps: { oil: true, amz: true, sev: true }, unit: 'baht', real: true, group: 'month', type: 'line', cum: false, cmp: true, cm: 'year', cf: 0 };
+  var CP = { view: 'yoy', from: 0, to: 0, pre: 'ytd', deps: { oil: true, amz: true, sev: true }, unit: 'baht', real: true, group: 'month', type: 'line', cum: false, cmp: true, cm: 'year', cf: 0, day: 0 };
   var VIEWS = [['yoy', 'YoY'], ['ytd', 'YTD'], ['mon', 'รายเดือน'], ['custom', 'กำหนดเอง']];
   var CPRE = [['30', '1ด.'], ['90', '3ด.'], ['180', '6ด.'], ['ytd', 'YTD'], ['all', 'ทั้งหมด'], ['custom', 'กำหนดเอง']];
+  var CPRE_Y = [['day', 'วันเดียว (เทียบวันต่อวัน)']].concat(CPRE);
   function setCPre(p) {
     CP.pre = p;
+    if (p === 'day') { if (!CP.day || CP.day > LAST || CP.day < FIRST) CP.day = LAST; CP.from = CP.to = CP.day; return; }
     if (p === 'all') { CP.from = FIRST; CP.to = LAST; }
     else if (p === 'ytd') { CP.to = LAST; CP.from = Math.max(FIRST, Math.floor(Date.UTC(dt(LAST).getUTCFullYear(), 0, 1) / 864e5)); }
     else if (p !== 'custom') { CP.to = LAST; CP.from = Math.max(FIRST, LAST - (+p) + 1); }
@@ -193,7 +195,7 @@
     var run = 0; return order.map(function (key) { run += M[key]; return [key, cum ? run : M[key]]; });
   }
   function cpHeader() {
-    var h = '<div class="card"><div class="f">มุมมอง ' + chips(VIEWS, CP.view, 'data-view') + ' &nbsp; ช่วง ' + chips(CPRE, CP.pre, 'data-cpre') + (CP.pre === 'custom' ? ' <input type="date" data-from min="' + iso(FIRST) + '" max="' + iso(LAST) + '" value="' + iso(CP.from) + '"> → <input type="date" data-to min="' + iso(FIRST) + '" max="' + iso(LAST) + '" value="' + iso(CP.to) + '">' : '') +
+    var h = '<div class="card"><div class="f">มุมมอง ' + chips(VIEWS, CP.view, 'data-view') + ' &nbsp; ช่วง ' + chips(CP.view === 'yoy' ? CPRE_Y : CPRE, CP.pre, 'data-cpre') + (CP.pre === 'day' ? ' <button type="button" class="ch" data-dstep="-1">◀</button> <input type="date" data-day min="' + iso(FIRST) + '" max="' + iso(LAST) + '" value="' + iso(CP.day) + '"> <button type="button" class="ch" data-dstep="1">▶</button>' : '') + (CP.pre === 'custom' ? ' <input type="date" data-from min="' + iso(FIRST) + '" max="' + iso(LAST) + '" value="' + iso(CP.from) + '"> → <input type="date" data-to min="' + iso(FIRST) + '" max="' + iso(LAST) + '" value="' + iso(CP.to) + '">' : '') +
       ' &nbsp; แผนก ' + KEYS.map(function (k) { return '<button type="button" class="dc' + (CP.deps[k] ? ' on' : '') + '" style="--c:' + DEP[k].col + '" data-dep="' + k + '">' + DEP[k].name + '</button>'; }).join('') + '</div>';
     h += '<div class="f">หน่วย ' + chips([['baht', 'บาท'], ['vol', 'ปริมาณ (ลิตร/แก้ว/คน)']], CP.unit, 'data-unit');
     if (CP.view === 'mon' || CP.view === 'custom') h += ' &nbsp; แสดงเป็น ' + chips([['real', 'ค่าจริง'], ['pct', '% เปลี่ยนแปลง (เริ่มที่ 0)']], CP.real ? 'real' : 'pct', 'data-sc');
@@ -209,7 +211,7 @@
     else h += chartHtml(act);
     root.querySelector('.in .body').innerHTML = h;
     var b = root.querySelector('.in .body');
-    b.querySelectorAll('[data-view]').forEach(function (x) { x.onclick = function () { CP.view = x.dataset.view; if (CP.view === 'mon') { CP.group = 'month'; CP.type = 'line'; CP.cum = false; CP.real = false; if (CP.pre === '30' || CP.pre === '90') setCPre('all'); } if (CP.view === 'ytd') { CP.real = true; setCPre('ytd'); } if (CP.view === 'yoy' && CP.pre === 'all') setCPre('30'); renderCmp(); }; });
+    b.querySelectorAll('[data-view]').forEach(function (x) { x.onclick = function () { CP.view = x.dataset.view; if (CP.view === 'mon') { CP.group = 'month'; CP.type = 'line'; CP.cum = false; CP.real = false; if (CP.pre === '30' || CP.pre === '90') setCPre('all'); } if (CP.view === 'ytd') { CP.real = true; setCPre('ytd'); } if (CP.view === 'yoy') setCPre('day'); else if (CP.pre === 'day') setCPre('30'); renderCmp(); }; });
     b.querySelectorAll('[data-cpre]').forEach(function (x) { x.onclick = function () { setCPre(x.dataset.cpre); renderCmp(); }; });
     b.querySelectorAll('[data-dep]').forEach(function (x) { x.onclick = function () { CP.deps[x.dataset.dep] = !CP.deps[x.dataset.dep]; renderCmp(); }; });
     b.querySelectorAll('[data-unit]').forEach(function (x) { x.onclick = function () { CP.unit = x.dataset.unit; renderCmp(); }; });
@@ -217,6 +219,8 @@
     b.querySelectorAll('[data-grp]').forEach(function (x) { x.onclick = function () { CP.group = x.dataset.grp; renderCmp(); }; });
     b.querySelectorAll('[data-typ]').forEach(function (x) { x.onclick = function () { CP.type = x.dataset.typ; renderCmp(); }; });
     var cm = b.querySelector('[data-cum]'); if (cm) cm.onclick = function () { CP.cum = !CP.cum; renderCmp(); };
+    var dd = b.querySelector('[data-day]'); if (dd) dd.onchange = function () { if (dd.value) { CP.day = di(dd.value); setCPre('day'); renderCmp(); } };
+    b.querySelectorAll('[data-dstep]').forEach(function (x) { x.onclick = function () { CP.day = Math.max(FIRST, Math.min(LAST, CP.day + (+x.dataset.dstep))); setCPre('day'); renderCmp(); }; });
     var f = b.querySelector('[data-from]'), t = b.querySelector('[data-to]');
     if (f) f.onchange = function () { if (f.value) { CP.from = Math.min(LAST, Math.max(FIRST, di(f.value))); if (CP.to < CP.from) CP.to = CP.from; renderCmp(); } };
     if (t) t.onchange = function () { if (t.value) { CP.to = Math.min(LAST, Math.max(FIRST, di(t.value))); if (CP.from > CP.to) CP.from = CP.to; renderCmp(); } };
@@ -231,7 +235,7 @@
       var ps = pairSum(a, b, k, CP.unit), c = { t: ps.c, c: ps.n }, p = { t: ps.p, c: ps.n }, ok = ps.n > 0; if (ok) any = true;
       var v = ok ? pct(c.t, p.t) : null, mx = Math.max(c.t, p.t, 1), partial = ok && ps.n < len;
       return '<div class="card" style="margin:0"><h3 style="color:' + DEP[k].col + '">' + DEP[k].name + '<span class="sub">YoY · ' + sd(a) + (len > 1 ? '–' + sd(b) : '') + '</span></h3>' + (ok ? '<div class="big ' + (v >= 0 ? 'up' : 'dn') + '" style="font-size:34px">' + (v >= 0 ? '▲ +' : '▼ ') + Math.abs(v).toFixed(1) + '%</div>' +
-        '<div class="pair"><div><small>ปีนี้ (' + String((dt(a).getUTCFullYear() + 543) % 100) + ')</small><b>' + n(c.t) + ' <i>' + uname(k, CP.unit) + '</i></b></div><div><small>ปีก่อน (' + String((dt(pa).getUTCFullYear() + 543) % 100) + ')</small><b>' + n(p.t) + ' <i>' + uname(k, CP.unit) + '</i></b></div></div>' +
+        '<div class="pair"><div><small>' + (len === 1 ? sd(a) + ' ' + String((dt(a).getUTCFullYear() + 543) % 100) + ' (' + WD[wdOf(a)] + ')' : 'ปีนี้ (' + String((dt(a).getUTCFullYear() + 543) % 100) + ')') + '</small><b>' + n(c.t) + ' <i>' + uname(k, CP.unit) + '</i></b></div><div><small>' + (len === 1 ? sd(pa) + ' ' + String((dt(pa).getUTCFullYear() + 543) % 100) + ' (' + WD[wdOf(pa)] + ')' : 'ปีก่อน (' + String((dt(pa).getUTCFullYear() + 543) % 100) + ')') + '</small><b>' + n(p.t) + ' <i>' + uname(k, CP.unit) + '</i></b></div></div>' +
         (partial ? '<div class="note" style="margin:6px 0">เทียบเฉพาะวันที่มีข้อมูลทั้งสองปี ' + ps.n + ' จาก ' + len + ' วัน</div>' : '') + '<div class="bar"><span style="width:' + (c.t / mx * 100) + '%;background:' + DEP[k].col + '"></span></div><div class="bar"><span style="width:' + (p.t / mx * 100) + '%;background:' + DEP[k].lt + '"></span></div><div class="warn">⚠ ' + WARN[k] + '</div>'
         : '<div class="warn" style="margin-top:14px">ยังไม่มีข้อมูลปีก่อนของช่วงนี้<br>ร้านเปิด 20 ธ.ค. 68 เทียบปีก่อนได้ตั้งแต่ 20 ธ.ค. 69</div>') + '</div>';
     }).join('') + '</div>';
@@ -315,7 +319,7 @@
     if (!DIS.length) { toast('ยังไม่มีข้อมูลรายวัน (ต้องเชื่อม Apps Script และ deploy Code.gs ตัวล่าสุด)'); return; }
     page = p; root && (root.hidden = false);
     if (p === 'sev') { shell('ยอดขาย 7-Eleven', 'sev7.png'); if (!ST.to) setPre(ST, '7'); else { ST.to = Math.min(ST.to, LAST); } root.querySelector('#svBy').textContent = 'ข้อมูลถึง ' + th(LAST); root.hidden = false; renderSev(); }
-    else { shell('เปรียบเทียบ 3 แผนก', ''); if (!CP.to) setCPre('ytd'); else CP.to = Math.min(CP.to, LAST); root.querySelector('#svBy').textContent = 'ข้อมูลถึง ' + th(LAST); root.hidden = false; renderCmp(); }
+    else { shell('เปรียบเทียบ 3 แผนก', ''); if (!CP.to) setCPre(CP.view === 'yoy' ? 'day' : 'ytd'); else CP.to = Math.min(CP.to, LAST); root.querySelector('#svBy').textContent = 'ข้อมูลถึง ' + th(LAST); root.hidden = false; renderCmp(); }
     document.body.style.overflow = 'hidden';
   }
   function toast(t) { var el = document.getElementById('toast'); if (el) { el.textContent = t; el.hidden = false; setTimeout(function () { el.hidden = true; }, 3200); } }
