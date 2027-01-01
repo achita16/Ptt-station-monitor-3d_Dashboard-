@@ -119,15 +119,16 @@
 
   /* ================= หน้า 7-Eleven ================= */
   function renderSev() {
-    var st = ST, k = 'sev', len = st.to - st.from + 1, cur = sum(st.from, st.to, k, 'baht'), cc = sum(st.from, st.to, k, 'vol');
-    var pv = prevOf(st), usePrev = st.cmp && coverage(pv.from, pv.to, k) > 0, pb = usePrev ? sum(pv.from, pv.to, k, 'baht') : null, pc = usePrev ? sum(pv.from, pv.to, k, 'vol') : null;
+    var st = ST, k = 'sev', len = st.to - st.from + 1, cur = sum(st.from, st.to, k, 'baht'), cc = null;
+    var pv = prevOf(st), usePrev = st.cmp && coverage(pv.from, pv.to, k) > 0, pb = usePrev ? sum(pv.from, pv.to, k, 'baht') : null, pc = null;
     var days = cur.c || 1, dl = function (a, b) { return usePrev ? ptag(pct(a, b)) : ''; };
+    var bd = null, wd = null; for (var q = st.from; q <= st.to; q++) if (has(q, k)) { var vq = val(q, k, 'baht'); if (!bd || vq > bd[1]) bd = [q, vq]; if (!wd || vq < wd[1]) wd = [q, vq]; }
     var K = [
       ['ยอดขายรวม', n(cur.t), 'บาท', dl(cur.t, pb && pb.t), '#e8590c', ''],
-      ['ลูกค้ารวม', n(cc.t), 'คน', dl(cc.t, pc && pc.t), '#6c5ce7', ''],
-      ['ลูกค้าเฉลี่ย / วัน', n(cc.t / days), 'คน/วัน', dl(cc.t / days, pc && pc.t / (pc.c || 1)), '#16a5a0', n(cc.t) + ' ÷ ' + days + ' วัน'],
-      ['เฉลี่ยต่อคน', n(cc.t ? cur.t / cc.t : 0), 'บาท/คน', dl(cc.t ? cur.t / cc.t : 0, pc && pc.t ? pb.t / pc.t : 0), '#e84393', ''],
-      ['ยอดขายเฉลี่ย / วัน', n(cur.t / days), 'บาท/วัน', dl(cur.t / days, pb && pb.t / (pb.c || 1)), '#f0a500', n(cur.t) + ' ÷ ' + days + ' วัน']
+      ['ยอดขายเฉลี่ย / วัน', n(cur.t / days), 'บาท/วัน', dl(cur.t / days, pb && pb.t / (pb.c || 1)), '#16a5a0', n(cur.t) + ' ÷ ' + days + ' วัน'],
+      ['วันที่ขายดีที่สุด', bd ? n(bd[1]) : '–', 'บาท', '', '#6c5ce7', bd ? sd(bd[0]) : ''],
+      ['วันที่ขายต่ำสุด', wd ? n(wd[1]) : '–', 'บาท', '', '#e84393', wd ? sd(wd[0]) : ''],
+      ['จำนวนวันที่มีข้อมูล', String(days), 'วัน', '', '#f0a500', 'จาก ' + len + ' วันในช่วงที่เลือก']
     ];
     var h = ctrl(st, true) + '<div class="kp">' + K.map(function (x) { return '<div class="card" style="--c:' + x[4] + '"><small>' + x[0] + '</small><div class="v">' + x[1] + ' <i>' + x[2] + '</i></div>' + x[3] + '<div class="s">' + x[5] + '</div></div>'; }).join('') + '</div>';
     if (st.cmp && st.cm === 'year') h += usePrev ? '<div class="warn" style="margin:0 0 12px">⚠ ' + WARN.sev + '</div>' : '<div class="warn" style="margin:0 0 12px">ยังไม่มีข้อมูลปีก่อนในช่วงนี้ (ร้านเปิด 20 ธ.ค. 68 เทียบปีก่อนได้ตั้งแต่ 20 ธ.ค. 69)</div>';
@@ -144,7 +145,7 @@
       if (i % every === 0) s += '<text x="' + x + '" y="' + (hh - 8) + '" text-anchor="middle" font-size="11.5" fill="#51607a">' + lab[i] + '</text>';
       pts.push([x, hh - pbm - (hh - pbm - 10) * cs[i] / mc, cs[i]]);
     });
-    if (pts.length) s += '<polyline fill="none" stroke="#6c5ce7" stroke-width="2.5" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>' + (bw > 52 ? pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fff" stroke="#6c5ce7" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6c5ce7">' + p[2] + '</text>'; }).join('') : '');
+    if (false && pts.length) s += '<polyline fill="none" stroke="#6c5ce7" stroke-width="2.5" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>' + (bw > 52 ? pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fff" stroke="#6c5ce7" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6c5ce7">' + p[2] + '</text>'; }).join('') : '');
     // weekday
     var wd = [[], [], [], [], [], [], []]; for (var q = Math.max(FIRST, LAST - 119); q <= LAST; q++) if (has(q, k)) wd[wdOf(q)].push(val(q, k, 'baht'));
     var av = wd.map(function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }), top = av.indexOf(Math.max.apply(0, av)), low = av.indexOf(Math.min.apply(0, av.filter(function (v) { return v > 0; }).concat([Infinity])));
@@ -154,7 +155,7 @@
     mk = mk.slice(-12);
     var ranked = []; for (var r = st.from; r <= st.to; r++) if (has(r, k)) ranked.push([r, val(r, k, 'baht'), val(r, k, 'vol')]); ranked.sort(function (a, b) { return b[1] - a[1]; });
     var rk = function (a, c) { return '<div><span>' + sd(a[0]) + ' · ' + a[2] + ' คน</span><b style="color:' + c + '">' + n(a[1]) + ' บาท</b></div>'; };
-    h += '<div class="g1"><div class="card"><h3>ยอดขายรายวัน<span class="sub">แท่ง = บาท · เส้น = ลูกค้า (คน)</span></h3>' + svg(w, hh, s) + '</div>' +
+    h += '<div class="g1"><div class="card"><h3>ยอดขายรายวัน<span class="sub">บาท</span></h3>' + svg(w, hh, s) + '</div>' +
       '<div class="card"><h3>แต่ละวันในสัปดาห์<span class="sub">เฉลี่ยบาท/วัน · 120 วันล่าสุด</span></h3>' + barsSvg(av, WD, { w: 400, h: 250, col: '#a99cf5', col2: '#6c5ce7', hi: top }) + '<div class="note">📌 ' + wdn[top] + ' ยอดสูงสุด เฉลี่ย ' + n(av[top]) + ' บาท' + (isFinite(av[low]) ? ' · ต่ำสุดวัน' + wdn[low] + ' ' + n(av[low]) : '') + '</div></div></div>' +
       '<div style="height:12px"></div><div class="g2"><div class="card"><h3>รายเดือน<span class="sub">ยอดขายรวม (บาท)</span></h3>' + barsSvg(mk.map(function (x) { return M[x]; }), mk.map(function (x) { return MN[x % 12]; }), { w: 420, h: 230, col: '#f6b08a', col2: '#ee6c2f', hi: mk.length - 1 }) + '</div>' +
       '<div class="card"><h3>วันเด่น / วันซบ<span class="sub">ในช่วงที่เลือก</span></h3><div class="rk"><div style="color:#14804a;font-weight:700;border:0">▲ ยอดสูงสุด</div>' + ranked.slice(0, 3).map(function (a) { return rk(a, '#14804a'); }).join('') + '<div style="color:#d23b32;font-weight:700;border:0;padding-top:10px">▼ ยอดต่ำสุด</div>' + ranked.slice(-3).reverse().map(function (a) { return rk(a, '#d23b32'); }).join('') + '</div></div>' +
